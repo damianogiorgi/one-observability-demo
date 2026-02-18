@@ -7,12 +7,9 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: ssm-agent-installer
-rules:
-- apiGroups: ['policy']
-  resources: ['podsecuritypolicies']
-  verbs:     ['use']
-  resourceNames:
-  - ssm-agent-installer
+# Note: PodSecurityPolicy was removed in Kubernetes 1.25
+# This ClusterRole is kept minimal for SSM agent installation
+rules: []
 ---
 apiVersion: v1
 kind: ServiceAccount
