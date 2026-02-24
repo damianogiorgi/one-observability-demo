@@ -141,11 +141,11 @@ export class Services extends Stack {
                 autoMinorVersionUpgrade: true,
             }),
 
-            readers: [
-                rds.ClusterInstance.serverlessV2('reader1', {
-                    scaleWithWriter: true,
-                }),
-            ],
+            // readers: [
+            //     rds.ClusterInstance.serverlessV2('reader1', {
+            //         scaleWithWriter: true,
+            //     }),
+            // ],
             serverlessV2MaxCapacity: 2,
             serverlessV2MinCapacity: 0.5,
         });
@@ -668,7 +668,7 @@ export class Services extends Stack {
         const petAdoptionsStepFn = new PetAdoptionsStepFn(this, 'StepFn');
 
         this.createSsmParameters(new Map(Object.entries({
-            '/petstore/trafficdelaytime': "1",
+            '/petstore/trafficdelaytime': "100",
             '/petstore/rumscript': " ",
             '/petstore/petadoptionsstepfnarn': petAdoptionsStepFn.stepFn.stateMachineArn,
             '/petstore/updateadoptionstatusurl': statusUpdaterService.api.url,
