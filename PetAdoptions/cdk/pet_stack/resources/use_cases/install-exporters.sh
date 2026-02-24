@@ -17,7 +17,7 @@ case $ARCH in
     aarch64) PROM_ARCH="arm64" ;;
     *)       echo "Unsupported architecture: $ARCH"; exit 1 ;;
 esac
-
+yum instlall -y git
 echo "Detected architecture: $ARCH (Prometheus arch: $PROM_ARCH)"
 
 # Create directories
