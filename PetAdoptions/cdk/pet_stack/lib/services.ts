@@ -463,6 +463,9 @@ export class Services extends Stack {
             cluster: cluster,
             manifest: xRayYaml
         });
+        // Chain EKS custom resources to avoid concurrent Lambda.Invoke calls
+        // that cause TooManyRequestsException on accounts with lower rate limits
+        xrayManifest.node.addDependency(ssmAgentSetupManifest);
 
         var loadBalancerServiceAccountYaml = yaml.loadAll(readFileSync("./resources/load_balancer/service_account.yaml", "utf8")) as Record<string, any>[];
         loadBalancerServiceAccountYaml[0].metadata.annotations["eks.amazonaws.com/role-arn"] = new CfnJson(this, "loadBalancer_Role", { value: `${loadBalancerserviceaccount.roleArn}` });
@@ -471,6 +474,7 @@ export class Services extends Stack {
             cluster: cluster,
             manifest: loadBalancerServiceAccountYaml
         });
+        loadBalancerServiceAccount.node.addDependency(xrayManifest);
 
         const waitForLBServiceAccount = new eks.KubernetesObjectValue(this, 'LBServiceAccount', {
             cluster: cluster,
@@ -479,12 +483,14 @@ export class Services extends Stack {
             objectNamespace: "kube-system",
             jsonPath: "@"
         });
+        waitForLBServiceAccount.node.addDependency(loadBalancerServiceAccount);
 
         const loadBalancerCRDYaml = yaml.loadAll(readFileSync("./resources/load_balancer/crds.yaml", "utf8")) as Record<string, any>[];
         const loadBalancerCRDManifest = new eks.KubernetesManifest(this, "loadBalancerCRD", {
             cluster: cluster,
             manifest: loadBalancerCRDYaml
         });
+        loadBalancerCRDManifest.node.addDependency(waitForLBServiceAccount);
 
 
         const awsLoadBalancerManifest = new eks.HelmChart(this, "AWSLoadBalancerController", {
